@@ -1,0 +1,213 @@
+{
+  "name": "⭐︎テキスト→動画",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "セットアップガイド\n\n\n以下の手順に従って、KIE.AI × n8n のワークフローを動かしてみましょう。\n\n⸻\n\n✅ Step 1：APIキーを取得する\n\nまずは Kie.ai￼ にアクセスし、APIキーの発行と支払い設定を行ってください。\n\n⸻\n\n✅ Step 2：リクエストの認証設定\n\nKie.ai￼ を呼び出している HTTP Request ノード（動画生成ノード） に、APIキーを設定します。\nGeneric Header Auth を作成し、以下のように設定してください。\n\t•\tName：Authorization\n\t•\tValue：Bearer YOUR_API_KEY\n\n\n⸻\n\n✅ Step 3：いざ実行！\n\nテキスト生成ノードにプロンプトを入れましょう。\nスタイルやフォーマットを自由に変えて試してみましょう。\nSora 2 × n8n を使えば、様々な種類の動画自動生成が可能です。\n",
+        "height": 608,
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -928,
+        -496
+      ],
+      "id": "34237059-7819-4046-81af-2bce7727ce26",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "##テキスト→動画\n",
+        "height": 336,
+        "width": 1264,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -496
+      ],
+      "id": "abf8cb11-b7c3-46c6-983c-9ff8f39378d3",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        -400
+      ],
+      "id": "c1e05061-2ff7-419a-a1c4-dd6c63f636bd",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "amount": 300
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        -400
+      ],
+      "id": "842927f3-1d3b-48dc-8e24-1ed4778bb7c6",
+      "name": "Wait",
+      "webhookId": "25d8b9cc-738f-4cf9-b156-a6cfc0270cac"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "あなたはショート動画用の台本を作成します。\n\n文字数は400字程度で収めてください。\n\nテーマは健康維持です。\n\n詳しくない人にとってもわかりやすいような文章構成を心がけてください。"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -400
+      ],
+      "id": "e9c35cec-889b-4241-917e-62705d022da0",
+      "name": "テキスト生成",
+      "credentials": {
+        "openAiApi": {
+          "id": "UKGi8zb6h0ON0DqQ",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"sora-2-text-to-video\",\n  \"callBackUrl\": \"https://your-domain.com/api/callback\",\n  \"input\": {\n    \"prompt\": \"{{ $json.output[0].content[0].text }}\",\n    \"aspect_ratio\": \"landscape\",\n    \"n_frames\": \"10\",\n    \"remove_watermark\": true\n  }\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        352,
+        -400
+      ],
+      "id": "14322c9a-791d-451c-b85e-e84b64f96d55",
+      "name": "動画生成",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "0NNZMHFiSHD2esFd",
+          "name": "Bearer Auth account"
+        },
+        "httpHeaderAuth": {
+          "id": "TwGlIxgXUW0CO1vA",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "= {{ $('動画生成').item.json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        768,
+        -400
+      ],
+      "id": "7b2edb01-a6a8-4a65-9dfc-98ab02af8523",
+      "name": "動画出力",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "TwGlIxgXUW0CO1vA",
+          "name": "Kie AI"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "テキスト生成",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "動画出力",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "テキスト生成": {
+      "main": [
+        [
+          {
+            "node": "動画生成",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "動画生成": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6b38bb4b-a3fb-4d2f-bb0b-987328a67e44",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cc0db170f9e9e9e37569b52e15c003faaec698e311732e570b505b87cd809fbd"
+  },
+  "id": "r1MAm98iLCAkoP72",
+  "tags": []
+}
